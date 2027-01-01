@@ -102,6 +102,12 @@ def parse_args(args):
     dashboard = actions.add_parser("dashboard", allow_abbrev=False, help="Compare every suite in one scan")
     dashboard.add_argument("--json", action="store_true")
     dashboard.set_defaults(suite="default")
+    coverage = actions.add_parser("coverage", allow_abbrev=False, help="Trace one trusted Python unittest")
+    coverage.add_argument("--test", required=True, help="Dotted unittest method name")
+    coverage.add_argument("--file", required=True, help="Repository-relative Python source")
+    coverage.add_argument("--record", action="store_true", help="Replace the reference after a passing run")
+    coverage.add_argument("--json", action="store_true")
+    coverage.set_defaults(suite="default")
     descriptions = {"run": "Record a trusted command from the repository root",
                     "check": "Compare files with the last passing run",
                     "history": "List up to 20 recent results",
@@ -307,6 +313,9 @@ def main(args):
                 if checking:
                     return report("UNKNOWN", [], {}, options.json)
                 return 2
+            if options.action == "coverage":
+                from suitedrift_coverage import report_coverage
+                return report_coverage(options, Path(directory), snapshot, write_json)
             if options.action == "dashboard":
                 return show_dashboard(Path(directory), options.json)
             record = suite_record(Path(directory), options.suite)

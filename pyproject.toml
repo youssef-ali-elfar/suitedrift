@@ -33,4 +33,4 @@ suitedrift-mcp = "suitedrift_mcp:main"
 suitedrift = "suitedrift:cli"
 
 [tool.setuptools]
-py-modules = ["suitedrift", "suitedrift_mcp", "suitedrift_select", "suitedrift_js", "suitedrift_config"]
+py-modules = ["suitedrift", "suitedrift_mcp", "suitedrift_select", "suitedrift_js", "suitedrift_config", "suitedrift_coverage"]

@@ -217,6 +217,47 @@ rules can require more testing, never suppress it. Only full_suite_on is
 accepted. A malformed file triggers a full-suite recommendation on changes.
 Record a new baseline after adding the configuration.
 
+## Coverage drift for one Python test (experimental)
+
+Available from the main checkout, outside the Beta 3 wheel and published editor.
+Install with `python -m pip install -e .` in a dedicated virtual environment from
+the SuiteDrift checkout. Then run these commands in a **trusted** Git project.
+They execute your test code with your permissions. Use a dotted unittest method
+and a Python file relative to the Git root. Replace both example names.
+
+```sh
+suitedrift coverage --test test_score.Score.test_value --file score.py --record
+# Edit the code or test. Run again without --record.
+suitedrift coverage --test test_score.Score.test_value --file score.py --json
+```
+
+For example, a passing test used to call `points()` on line 2 of score.py.
+After a mock replaces that call the test still passes, but the trace shows:
+
+```json
+{"status":"DRIFT","executed":[],"lost":[2],"changed_unhit":[],"deleted_previous":[]}
+```
+
+- **RECORDED (0)** saves or replaces the reference only after a passing test
+  reached the file. The key combines test name, path and Python major/minor.
+  Line hashes and line numbers stay in the worktree's Git directory. The normal
+  suite baseline and history are independent. Compare runs never advance the reference.
+- **DRIFT (1)** flags lost hits on aligned lines (`lost`), new or replaced
+  candidate code lines without a hit (`changed_unhit`), previously reached lines
+  deleted outright (`deleted_previous`, old numbering), or no remaining hits.
+  Review changes before intentionally recording a new reference.
+- **STABLE (0)** means no such signal was found. Executing a line does not
+  prove that an assertion checks its behavior.
+- **UNKNOWN (2)** means no usable comparison, for example a missing reference,
+  failure, skip or worktree change during the run. Diagnostics go to stderr.
+
+The child uses isolated Python with the Git root on its import path. Install
+dependencies into that interpreter. Tracing covers the current thread during the
+test, including per-test setup and teardown. It excludes discovery, class setup,
+other threads and child processes. Code line candidates come from Python bytecode.
+Repeated lines, moves, multiline statements and new unrelated code can make the
+comparison ambiguous. This is an advisory signal. Keep full CI and coverage checks.
+
 ## GitHub Actions
 
 The composite action compares a base commit with the checked-out `HEAD`.
