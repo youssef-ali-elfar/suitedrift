@@ -75,7 +75,11 @@ class DashboardIntegration(unittest.TestCase):
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text("VALUE = 1\n", encoding="utf-8")
         subprocess.run(["git", "add", "src/my module.py"], cwd=self.root, check=True)
-        subprocess.run(["git", "commit", "-qm", "initial"], cwd=self.root, check=True)
+        subprocess.run(
+            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+             "commit", "-qm", "initial"],
+            cwd=self.root, check=True,
+        )
 
         self.cli("run", "--suite", "unit", sys.executable, "-c", "pass")
         source.write_text("VALUE = 2\n", encoding="utf-8")
