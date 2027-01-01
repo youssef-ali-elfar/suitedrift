@@ -30,8 +30,10 @@ class Handoff(unittest.TestCase):
         self.assertIn("example.txt", self.cli("check", expected=1))
 
     def test_failure(self):
-        self.save()
-        self.cli("run", sys.executable, "-c", "exit(3)", expected=3)
+        script = "from pathlib import Path; raise SystemExit(3 if Path('.git/fail-test').exists() else 0)"
+        self.cli("run", sys.executable, "-c", script)
+        (self.root / ".git" / "fail-test").touch()
+        self.cli("run", sys.executable, "-c", script, expected=3)
         self.cli("check", expected=2)
 
     def test_during(self):
