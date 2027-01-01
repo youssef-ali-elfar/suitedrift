@@ -144,8 +144,8 @@ For an existing suite without a digest, the first completed run after
 upgrading sets that binding. Use the full intended command on that run.
 
 Changing even one flag counts as a different command. For example, after
-the `unit` run above, dropping `-v` still runs the tests. If they pass,
-SuiteDrift reports `SCOPE_CHANGED`, exits 2 and clears the baseline.
+the `unit` run above, dropping `-v` stops the run before tests start in Beta 4.
+SuiteDrift records `SCOPE_CHANGED`, exits 2 and clears the baseline.
 `suitedrift check --suite unit` then reports `UNKNOWN`. Rerun the original
 command with `-v` to restore the baseline. Give a narrower test selection
 or a different command its own suite name.
