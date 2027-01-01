@@ -192,8 +192,8 @@ jobs:
               assert form["name"] and form["description"] and ids and len(ids)==len(set(ids))
           PY
   release:
-    needs: [test, recommendations, beta, preview, preflight]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[launch-beta3]') && github.repository == 'youssef-ali-elfar/suitedrift' && github.event.repository.private == false
+    needs: [vscode, test, recommendations, beta, preview, preflight]
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[launch-beta4]') && github.repository == 'youssef-ali-elfar/suitedrift' && github.event.repository.private == false
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -213,15 +213,15 @@ jobs:
         with:
           name: suitedrift-pilot
           path: participant
-      - name: Publish Beta 3 once
+      - name: Publish Beta 4 once
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v0.9.0b3 >/dev/null 2>&1; then exit 0; fi
+          if gh release view v0.9.0b4 >/dev/null 2>&1; then exit 0; fi
           (cd dist && sha256sum -c SHA256SUMS)
-          test -f dist/suitedrift-0.9.0b3-py3-none-any.whl
+          test -f dist/suitedrift-0.9.0b4-py3-none-any.whl
           (cd participant && zip -q ../SuiteDrift-Pilot.zip ./*)
-          gh release create v0.9.0b3 --target "$GITHUB_SHA" --prerelease --title 'SuiteDrift 0.9.0b3' --notes-file RELEASE_NOTES.md dist/* SuiteDrift-Pilot.zip website/demo.mp4
+          gh release create v0.9.0b4 --target "$GITHUB_SHA" --prerelease --title 'SuiteDrift 0.9.0b4' --notes-file RELEASE_NOTES.md dist/* SuiteDrift-Pilot.zip website/demo.mp4
   pages:
     needs: [vscode, test, recommendations, beta, preview, preflight]
     if: github.event_name == 'push' && github.repository == 'youssef-ali-elfar/suitedrift' && github.event.repository.private == false
