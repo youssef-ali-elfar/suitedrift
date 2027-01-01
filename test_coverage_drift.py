@@ -60,3 +60,15 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(result["executed"], [2, 4])
         self.assertEqual(result["lost"], [3])
         self.assertEqual(result["changed_unhit"], [])
+
+    def test_lockfile_changes_require_a_new_reference(self):
+        lock = self.root / "uv.lock"
+        self.run_cli("RECORDED", "--record")
+        lock.write_text("version = 1")
+        self.run_cli("UNKNOWN")
+        self.run_cli("RECORDED", "--record")
+        self.run_cli("STABLE")
+        lock.write_text("version = 2")
+        self.run_cli("UNKNOWN")
+        lock.unlink()
+        self.run_cli("UNKNOWN")
