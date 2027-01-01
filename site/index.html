@@ -4,8 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>SuiteDrift | Does that test result still apply?</title>
-<meta name="description" content="Compare today's Git worktree with the files from your last passing run. Try an interactive coding handoff in your browser.">
+<title>SuiteDrift | Detect stale test results in Git and VS Code</title>
+<meta name="description" content="See what changed since your tests passed. Try SuiteDrift in the browser and find Python, JavaScript or TypeScript tests to rerun after a code edit.">
+<link rel="canonical" href="https://youssef-ali-elfar.github.io/suitedrift/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://youssef-ali-elfar.github.io/suitedrift/">
+<meta property="og:title" content="SuiteDrift • What changed since your tests passed?">
+<meta property="og:description" content="Try a test handoff in your browser, then check your own Git worktree with the CLI or VS Code extension.">
+<meta property="og:image" content="https://raw.githubusercontent.com/youssef-ali-elfar/suitedrift/main/docs/preview.png">
+<meta property="og:image:alt" content="SuiteDrift showing a stale test result">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}
 :root{--bg:#080b19;--text:#f1f4ff;--dim:#acb6d1;--line:#29334e;--ice:#63ede0;--violet:#b6aafa;--mono:ui-monospace,'Cascadia Code',Consolas,monospace}
@@ -90,7 +98,7 @@ footer{padding:28px 0 42px;flex-wrap:wrap;color:var(--dim);font-size:14px}
     <circle cx="30" cy="26" r="4" fill="#a99aff"/>
     <circle cx="30" cy="8" r="4" fill="#63ede0"/>
   </g></svg><span>Suite<em>Drift</em></span></div>
-<nav class="nav" aria-label="Page"><a href="https://github.com/youssef-ali-elfar/suitedrift/releases/tag/v0.9.0b3">Download</a><a href="#video">Walkthrough</a><span class="tag">Beta 3</span></nav>
+<nav class="nav" aria-label="Page"><a href="https://github.com/youssef-ali-elfar/suitedrift/releases/tag/v0.9.0b4">Download</a><a href="#video">Walkthrough</a><span class="tag">Beta 4</span></nav>
 </header>
 <main>
 <section class="hero" aria-labelledby="headline">
@@ -130,7 +138,7 @@ Suggested tests to run first (advisory only)
 <details open>
 <summary>Run a sample in your terminal</summary>
 <p>Start in a folder where you can create a new <code>suitedrift</code> directory. No pip install needed. The demo edits a temporary Git project and leaves the downloaded checkout in place.</p>
-<pre id="sample-commands">git clone --depth 1 --branch v0.9.0b3 https://github.com/youssef-ali-elfar/suitedrift.git
+<pre id="sample-commands">git clone --depth 1 --branch v0.9.0b4 https://github.com/youssef-ali-elfar/suitedrift.git
 cd suitedrift
 python demo.py</pre>
 <button type="button" id="copy-sample" hidden>Copy commands</button><span role="status" id="copy-status"></span>
@@ -164,8 +172,14 @@ python demo.py</pre>
 <details id="guide"><summary>Text walkthrough</summary><p>A unit test expects two points. The initial run passes and the worktree matches. A developer changes the value to three. SuiteDrift flags score.py as stale and suggests test_score.py. The rerun fails, clearing the passing baseline. The suite now shows UNKNOWN until a new successful run.</p></details>
 </div>
 </section>
+<section aria-labelledby="agent-start" id="agents">
+<div class="eyebrow">Codex &amp; Claude Code</div>
+<h2 id="agent-start">Did the agent edit code after tests passed?</h2>
+<p>Connect the optional read-only MCP server to check saved results before a handoff. It can report changed paths and suggest tests. It cannot rerun them. Check your client’s data settings before sharing repository details.</p>
+<div class="actions"><a class="primary" href="https://github.com/youssef-ali-elfar/suitedrift#optional-mcp-integration">Set up MCP</a><a class="secondary" href="https://github.com/youssef-ali-elfar/suitedrift/issues/new?title=First%20run%20feedback&amp;body=Which%20path%20did%20you%20try%20(demo%2C%20CLI%2C%20VS%20Code%20or%20MCP)%3F%0A%0AWhat%20did%20you%20expect%3F%0A%0AWhat%20happened%3F%20Did%20a%20suggestion%20help%20you%20choose%20a%20test%3F%0A%0AThis%20issue%20is%20public.%20Omit%20code%2C%20private%20paths%2C%20credentials%20and%20logs.">Share feedback</a></div>
+</section>
 </main>
-<footer><span>SuiteDrift &middot; 0.9.0b3 &middot; Beta 3</span><span>Git &nbsp; / &nbsp; Python 3.11+ &nbsp; / &nbsp; Optional MCP</span></footer>
+<footer><span>SuiteDrift &middot; 0.9.0b4 &middot; Beta 4</span><span>Git &nbsp; / &nbsp; Python 3.11+ &nbsp; / &nbsp; Optional MCP</span></footer>
 </div>
 <script>
 const movie = document.querySelector('#movie');
@@ -219,3 +233,4 @@ if (navigator.clipboard?.writeText) {
 </script>
 </body>
 </html>
+
