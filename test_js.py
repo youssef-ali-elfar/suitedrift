@@ -40,6 +40,12 @@ class JavaScriptSelection(unittest.TestCase):
             "api.js": "module.exports = {};",
         }, "app.test.js", "api.js")
 
+    def test_commonjs_require_with_space_in_filename(self):
+        self.assert_chain({
+            "price.test.js": 'const calc = require("./price calculator.js");',
+            "price calculator.js": "module.exports = { total: () => 0 };",
+        }, "price.test.js", "price calculator.js")
+
     def test_compiled_js_extension_resolves_to_typescript(self):
         self.assert_chain({
             "api.test.ts": "import { value } from './data.js';",
