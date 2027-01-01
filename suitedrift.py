@@ -97,7 +97,7 @@ def acquire_lock(stream):
 def parse_args(args):
     parser = argparse.ArgumentParser(prog="suitedrift", allow_abbrev=False,
         description="Check which test results still match your Git worktree.")
-    parser.add_argument("--version", action="version", version="%(prog)s 0.9.0b3")
+    parser.add_argument("--version", action="version", version="%(prog)s 0.9.0b4")
     actions = parser.add_subparsers(dest="action", required=True)
     dashboard = actions.add_parser("dashboard", allow_abbrev=False, help="Compare every suite in one scan")
     dashboard.add_argument("--json", action="store_true")
@@ -342,8 +342,6 @@ def main(args):
 
 def run_command(record, history, command):
     record.unlink(missing_ok=True)
-    before = snapshot()
-    code = subprocess.run(command).returncode
     scope = record.with_suffix(".scope.json")
     fingerprint = hashlib.sha256(json.dumps(command, ensure_ascii=True).encode("ascii")).hexdigest()
     try:
@@ -351,14 +349,17 @@ def run_command(record, history, command):
     except FileNotFoundError:
         write_json(scope, fingerprint)
         bound = fingerprint
-    outcome = "FAIL" if code else "PASS"
-    if not code and snapshot() != before:
-        print("Files changed during run. No result saved.")
-        outcome, code = "CHANGED", 1
-    elif not code and bound != fingerprint:
-        print("Command differs from this suite. Use another --suite name or rerun the original command.",
+    if bound != fingerprint:
+        print("Command differs from this suite. Nothing ran. Use another --suite name or rerun the original command.",
               file=sys.stderr)
         outcome, code = "SCOPE_CHANGED", 2
+    else:
+        before = snapshot()
+        code = subprocess.run(command).returncode
+        outcome = "FAIL" if code else "PASS"
+        if not code and snapshot() != before:
+            print("Files changed during run. No result saved.")
+            outcome, code = "CHANGED", 1
     metadata = {
         "command": Path(command[0]).name,
         "recorded_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

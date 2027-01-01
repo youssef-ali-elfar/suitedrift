@@ -100,3 +100,10 @@ test('bundled CLI, approval gates and test-only rerun',async t=>{
   await start(v,config,node,()=>{});
   assert.equal(calls.length,2);
 });
+
+test('explains a command mismatch in the sidebar',()=>{
+  const {suiteNode}=require('./sidebar');
+  const node=suiteNode({suite:'unit',status:'UNKNOWN',last_result:'SCOPE_CHANGED'},
+    {name:'demo',uri:{fsPath:'demo'}});
+  assert.match(node.children[1].label,/original command/);
+});

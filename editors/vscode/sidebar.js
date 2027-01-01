@@ -34,6 +34,8 @@ function suiteNode(row,folder,cli,signal) {
     children.push({label:'Changed files',description:String(row.changed.length),icon:'diff',
       children:row.changed.map(f=>({label:clean(f),icon:'file'}))});
     children.push({label:'Suggested tests',icon:'beaker',load:async()=> (await suggest(cli,folder.uri.fsPath,row,signal)).map(t=>t.testPath ? {...t,folder,signal} : t),signal});
+  } else if (row.status === 'UNKNOWN' && row.last_result === 'SCOPE_CHANGED') {
+    children.push(note('Command mismatch. Rerun the original command or choose a different suite name.'));
   } else {
     children.push(note(row.status === 'MATCH' ? 'Saved files match the recorded scope.' : 'Run the full suite to record a passing result.'));
   }

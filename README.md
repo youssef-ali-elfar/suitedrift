@@ -144,8 +144,8 @@ For an existing suite without a digest, the first completed run after
 upgrading sets that binding. Use the full intended command on that run.
 
 Changing even one flag counts as a different command. For example, after
-the `unit` run above, dropping `-v` still runs the tests. If they pass,
-SuiteDrift reports `SCOPE_CHANGED`, exits 2 and clears the baseline.
+the `unit` run above, dropping `-v` stops the run before tests start in Beta 4.
+SuiteDrift records `SCOPE_CHANGED`, exits 2 and clears the baseline.
 `suitedrift check --suite unit` then reports `UNKNOWN`. Rerun the original
 command with `-v` to restore the baseline. Give a narrower test selection
 or a different command its own suite name.
@@ -219,7 +219,9 @@ Record a new baseline after adding the configuration.
 
 ## Coverage drift for one Python test (experimental)
 
-Available from the main checkout, outside the Beta 3 wheel and published editor.
+Beta 4 preview (source checkout). A named suite refuses a different argument list before execution, clears the result and logs SCOPE_CHANGED. Use a separate suite name for focused tests.
+
+Coverage comparisons require a fresh reference after upgrading. Added, deleted or modified lockfiles in the Git snapshot return UNKNOWN before tracing. Supported names are `uv.lock`, `poetry.lock`, `Pipfile.lock`, `pdm.lock`, `pylock.toml`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock` and `bun.lockb`. Review dependencies before recording again. Ignored untracked files and installed environments are outside this check.
 Install with `python -m pip install -e .` in a dedicated virtual environment from
 the SuiteDrift checkout. Then run these commands in a **trusted** Git project.
 They execute your test code with your permissions. Use a dotted unittest method

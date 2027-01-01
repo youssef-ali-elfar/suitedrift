@@ -94,12 +94,17 @@ def inspect_run(options, directory, snapshot, write_json):
         raise ValueError("Source file must be in the Git worktree snapshot")
     key = json.dumps([options.test, path.as_posix(), sys.version_info[:2]])
     record = directory / ("coverage-" + hashlib.sha256(key.encode()).hexdigest() + ".json")
+    lock_names = {"uv.lock", "poetry.lock", "Pipfile.lock", "pdm.lock", "pylock.toml",
+                  "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb"}
+    locks = {p: digest for p, digest in before.items() if Path(p).name in lock_names}
     old = None
     if not options.record:
         if not record.exists():
             raise ValueError("No reference for this test and file. Start with --record")
         old = json.loads(record.read_text(encoding="utf-8"))
         validate(old)
+        if old.get("locks") != locks:
+            raise ValueError("Lockfile evidence missing or changed. Review dependencies and run --record again")
     source = path.read_bytes()
     if hashlib.sha256(source).hexdigest() != before[path.as_posix()]:
         raise ValueError("Source changed before tracing")
@@ -118,7 +123,7 @@ def inspect_run(options, directory, snapshot, write_json):
         raise ValueError("Worktree changed during tracing")
     normalized = source.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
     lines = [hashlib.sha256(s).hexdigest() for s in normalized.split(b"\n")]
-    current = dict(version=1, lines=lines, hits=hits)
+    current = dict(version=1, lines=lines, hits=hits, locks=locks)
     if options.record:
         if not hits:
             raise ValueError("Test never reached this file. No reference saved")

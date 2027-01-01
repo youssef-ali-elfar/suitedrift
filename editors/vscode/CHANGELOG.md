@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Explain command mismatches in Explorer and suggest how to recover.
+
 ## 0.3.0
 
 - Bundle the CLI and add a first-run walkthrough.
