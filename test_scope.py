@@ -73,3 +73,10 @@ class SuiteScope(unittest.TestCase):
             files = [p for p in (self.root / ".git").rglob("*") if p.is_file()]
             for path in files:
                 self.assertNotIn(token.encode(), path.read_bytes(), path.name)
+
+    def test_mismatched_command_never_executes(self):
+        self.cli("run", "unit", sys.executable, "-c", "pass")
+        self.cli("run", "unit", sys.executable, "-c",
+                 "from pathlib import Path; Path('unexpected').touch()", expected=2)
+        self.assertFalse((self.root / "unexpected").exists())
+        self.check("unit", "UNKNOWN")
