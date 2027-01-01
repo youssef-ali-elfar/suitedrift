@@ -57,6 +57,15 @@ In your own project, replace the unittest command with your actual test suite.
 Commands run from the Git root, even when called in a subdirectory. Only run
 trusted commands. Edit a source file, then check again. Example output follows.
 
+Projects that use pytest can run the same flow with pytest installed in the active environment.
+
+    suitedrift run --suite unit python -m pytest -q
+    suitedrift check --suite unit
+
+On a disposable checkout, the pytest run recorded `MATCH`. After editing an imported source file,
+the same `check` reported `STALE` and listed the changed path. The existing unittest example above
+remains the smallest dependency-free quick start.
+
     {"status":"STALE","changed":["src/api.py"],"recorded_at":"2026-12-31T09:00:00Z","command":"python"}
 
 | Exit | Result | Next step |
