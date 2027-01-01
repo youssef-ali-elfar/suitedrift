@@ -73,6 +73,15 @@ class SuiteIntegration(unittest.TestCase):
         for action in ("check", "history"):
             self.invoke(action, "../outside", "--json", expected=None)
 
+    def test_suite_name_length_boundary(self):
+        suite = "a" * 48
+        self.execute(suite)
+        self.check(suite, "MATCH")
+
+        marker = self.root / "too-long-suite-ran"
+        self.execute("a" * 49, "open('too-long-suite-ran', 'w').close()", expected=None)
+        self.assertFalse(marker.exists())
+
     def test_history_retention_and_case(self):
         self.execute("unit")
         path = next((self.root / ".git").glob("suitedrift*.history.json"))
