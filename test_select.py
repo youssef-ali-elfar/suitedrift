@@ -77,6 +77,22 @@ class SuggestIntegration(unittest.TestCase):
             "tests/test_api.py": ["tests/test_api.py", "service.py", "model.py"],
         })
 
+    def test_diamond_import_recommends_test_once(self):
+        self.write("shared.py", "value = 1\n")
+        self.write("left.py", "import shared\n")
+        self.write("right.py", "import shared\n")
+        self.write("tests/test_shared.py", "import left\nimport right\n")
+        self.write("tests/test_unrelated.py", "assert True\n")
+        self.baseline()
+        self.assertEqual(self.suggest("MATCH", False), {})
+        self.write("shared.py", "value = 2\n")
+        selected = self.suggest("STALE", False)
+        self.assertEqual(set(selected), {"tests/test_shared.py"})
+        self.assertIn(selected["tests/test_shared.py"], [
+            ["tests/test_shared.py", "left.py", "shared.py"],
+            ["tests/test_shared.py", "right.py", "shared.py"],
+        ])
+
     def test_src_layout_and_relative_import(self):
         self.write("src/cart/__init__.py", "")
         self.write("src/cart/tax.py", "rate = 1\n")
