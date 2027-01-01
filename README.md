@@ -65,6 +65,19 @@ trusted commands. Edit a source file, then check again. Example output follows.
 | 1 | STALE | Review the changed paths and rerun the suite. |
 | 2 | UNKNOWN | Check stderr and run the suite to establish a new baseline. |
 
+In PowerShell, read `$LASTEXITCODE` immediately after `suitedrift check`.
+Any other code is unexpected, so the snippet leaves it visible as an error.
+
+```powershell
+suitedrift check --suite unit
+switch ($LASTEXITCODE) {
+    0 { "MATCH: safe to continue" }
+    1 { "STALE: review the changed paths and rerun the suite" }
+    2 { "UNKNOWN: run the suite to establish a baseline" }
+    default { Write-Error "suitedrift exited with $LASTEXITCODE" }
+}
+```
+
 Use `suitedrift check` for human-readable output.
 
 ## See every suite at once
