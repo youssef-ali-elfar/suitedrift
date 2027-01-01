@@ -4,17 +4,16 @@
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
 ![Beta](https://img.shields.io/badge/status-beta-6741D9)
 
-# What changed since your tests passed?
+# SuiteDrift • What changed since your tests passed?
 
 You run the tests. A coding agent edits `price.py`. The Git commit is the
 same, but the passing result belongs to the earlier code.
 
-SuiteDrift records file fingerprints locally when you run a command.
-Check the worktree later to see which files changed and which tests to try first.
+SuiteDrift is an open-source CLI and VS Code extension for spotting stale test results in Git projects. It compares local file fingerprints and suggests Python, JavaScript and TypeScript tests to rerun first.
 
 [Try in your browser](https://youssef-ali-elfar.github.io/suitedrift/#demo) · [Install for VS Code](https://marketplace.visualstudio.com/items?itemName=youssef-ali-elfar.suitedrift) · [First run guide](https://youssef-ali-elfar.github.io/suitedrift/#start)
 
-[Watch the 30-second demo](https://youssef-ali-elfar.github.io/suitedrift/#video) · [Install Beta 3](#try-it) · [MIT license](LICENSE)
+[Watch the 30-second demo](https://youssef-ali-elfar.github.io/suitedrift/#video) · [Install Beta 4](#try-it) · [Codex & Claude Code](#optional-mcp-integration) · [MIT license](LICENSE)
 
 [![Watch SuiteDrift identify a stale test result](docs/preview.png)](https://youssef-ali-elfar.github.io/suitedrift/#video)
 
@@ -24,7 +23,7 @@ With Git and Python 3.11+, run this from a folder where you want a new checkout.
 No package installation is needed.
 
 ```sh
-git clone --depth 1 --branch v0.9.0b3 https://github.com/youssef-ali-elfar/suitedrift.git
+git clone --depth 1 --branch v0.9.0b4 https://github.com/youssef-ali-elfar/suitedrift.git
 cd suitedrift
 python demo.py
 ```
@@ -43,11 +42,11 @@ The failing integration suite shows `UNKNOWN`. Your own project stays untouched.
 
 ## Try it
 
-In your project's virtual environment, install the [Beta 3 wheel](https://github.com/youssef-ali-elfar/suitedrift/releases/tag/v0.9.0b3) directly from GitHub.
+In your project's virtual environment, install the [Beta 4 wheel](https://github.com/youssef-ali-elfar/suitedrift/releases/tag/v0.9.0b4) directly from GitHub.
 You need Git and Python 3.11+. [Upgrading from RelayCheck?](UPGRADE.md)
 
 ```sh
-python -m pip install https://github.com/youssef-ali-elfar/suitedrift/releases/download/v0.9.0b3/suitedrift-0.9.0b3-py3-none-any.whl
+python -m pip install https://github.com/youssef-ali-elfar/suitedrift/releases/download/v0.9.0b4/suitedrift-0.9.0b4-py3-none-any.whl
 ```
 
 From a trusted Git project that uses Python unittest, run the following commands.
@@ -219,7 +218,7 @@ Record a new baseline after adding the configuration.
 
 ## Coverage drift for one Python test (experimental)
 
-Beta 4 preview (source checkout). A named suite refuses a different argument list before execution, clears the result and logs SCOPE_CHANGED. Use a separate suite name for focused tests.
+Available in the Beta 4 CLI. A named suite refuses a different argument list before execution, clears the result and logs SCOPE_CHANGED. Use a separate suite name for focused tests.
 
 Coverage comparisons require a fresh reference after upgrading. Added, deleted or modified lockfiles in the Git snapshot return UNKNOWN before tracing. Supported names are `uv.lock`, `poetry.lock`, `Pipfile.lock`, `pdm.lock`, `pylock.toml`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock` and `bun.lockb`. Review dependencies before recording again. Ignored untracked files and installed environments are outside this check.
 Install with `python -m pip install -e .` in a dedicated virtual environment from
@@ -336,6 +335,14 @@ check its data settings before connecting a private project.
 Call `suitedrift_dashboard` with no arguments for the combined report.
 It includes changed paths for all suites in the selected worktree.
 
+### Try a read-only handoff in Codex or Claude Code
+
+After connecting the server, try this prompt in the same repository.
+
+> Use suitedrift_dashboard to list the recorded suites. For each STALE suite, use suitedrift_suggest with its exact suite name. Show changed files, the first suggested test and any full-suite warning. If the status is UNKNOWN, say what evidence is missing. Do not run commands or edit files.
+
+A suggestion is based on imports. It cannot tell you whether a test executed a particular line. For that question, see [the single-test coverage experiment](#coverage-drift-for-one-python-test-experimental).
+
 ## Concurrent runs
 
 SuiteDrift allows one active run per Git worktree. While it holds the lock,
@@ -361,6 +368,8 @@ Symlinks and submodules are unsupported. Keep independent CI checks enabled.
 
 ## Feedback and security
 
+[Share first-run feedback](https://github.com/youssef-ali-elfar/suitedrift/issues/new?title=First%20run%20feedback&body=Which%20path%20did%20you%20try%20(demo%2C%20CLI%2C%20VS%20Code%20or%20MCP)%3F%0A%0AWhat%20did%20you%20expect%3F%0A%0AWhat%20happened%3F%20Did%20a%20suggestion%20help%20you%20choose%20a%20test%3F%0A%0AThis%20issue%20is%20public.%20Omit%20code%2C%20private%20paths%2C%20credentials%20and%20logs.). Tell us which test you picked and why. Issues are public, so leave out private paths and logs.
+
 See [Contributing](CONTRIBUTING.md) for bug reports and proposed changes.
 Use the [security policy](SECURITY.md) to report a vulnerability privately.
 
@@ -374,3 +383,4 @@ Use the [security policy](SECURITY.md) to report a vulnerability privately.
 
 - GitHub [@youssef-ali-elfar](https://github.com/youssef-ali-elfar)
 - Email [elfaryoussef915@gmail.com](mailto:elfaryoussef915@gmail.com)
+
