@@ -53,6 +53,19 @@ From a trusted Git project that uses Python unittest, run the following commands
     suitedrift run python -m unittest -v
     suitedrift check --json
 
+Using pytest instead? Assuming pytest is installed in the active environment,
+try the same flow in a disposable Git checkout. Ignore `__pycache__/` and
+`.pytest_cache/` in `.gitignore` so test caches do not count as changed files.
+
+    suitedrift run --suite unit python -m pytest -q
+    suitedrift check --suite unit
+    # MATCH: last successful run
+
+After editing an imported file, the same check reports the change.
+
+    suitedrift check --suite unit
+    # STALE ["lib.py"]
+
 In your own project, replace the unittest command with your actual test suite.
 Commands run from the Git root, even when called in a subdirectory. Only run
 trusted commands. Edit a source file, then check again. Example output follows.
