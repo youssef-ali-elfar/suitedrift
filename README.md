@@ -67,6 +67,19 @@ trusted commands. Edit a source file, then check again. Example output follows.
 
 Use `suitedrift check` for human-readable output.
 
+### Using pytest instead of unittest
+
+If pytest is installed in the active environment, bind a named suite to the exact
+command and check it the same way:
+
+    suitedrift run --suite unit python -m pytest -q
+    suitedrift check --suite unit
+
+In a disposable Git project where `test_calc.py` imports `calc.py`, the first check
+prints `MATCH: last successful run` (exit 0). After editing `calc.py`, the same
+check prints `STALE ["calc.py"]` (exit 1), flagging the changed file without
+rerunning the suite.
+
 ## VS Code preview
 
 In **Explorer → SuiteDrift**, expand a stale suite to see changed files
