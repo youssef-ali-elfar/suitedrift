@@ -36,6 +36,14 @@ class ConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "suitedrift.toml"):
             read_config()
 
+    def test_invalid_utf8_current_file_identified(self):
+        Path("relaycheck.toml").write_text(
+            'full_suite_on = ["legacy/*"]', encoding="utf-8"
+        )
+        self.config.write_bytes(b"\xff")
+        with self.assertRaisesRegex(ValueError, "suitedrift.toml"):
+            read_config()
+
     def test_invalid_legacy_file_identified(self):
         Path("relaycheck.toml").write_text("[", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "relaycheck.toml"):
