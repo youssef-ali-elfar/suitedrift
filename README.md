@@ -65,6 +65,19 @@ trusted commands. Edit a source file, then check again. Example output follows.
 | 1 | STALE | Review the changed paths and rerun the suite. |
 | 2 | UNKNOWN | Check stderr and run the suite to establish a new baseline. |
 
+In PowerShell, capture `$LASTEXITCODE` immediately after `suitedrift check`:
+
+```powershell
+suitedrift check
+$exitCode = $LASTEXITCODE
+switch ($exitCode) {
+    0 { Write-Host "MATCH: baseline is up to date." }
+    1 { Write-Host "STALE: review changed files and rerun the suite." }
+    2 { Write-Host "UNKNOWN: check stderr and rerun to establish a baseline." }
+    default { Write-Error "Unexpected suitedrift exit code: $exitCode" }
+}
+```
+
 Use `suitedrift check` for human-readable output.
 
 ## VS Code preview
