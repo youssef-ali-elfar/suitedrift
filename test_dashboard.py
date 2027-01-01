@@ -69,3 +69,22 @@ class DashboardIntegration(unittest.TestCase):
         for row in rows:
             self.assertIn(row["suite"], plain)
             self.assertIn(row["status"], plain)
+
+    def test_spaced_changed_path_stays_intact_in_dashboard_json(self):
+        source = self.root / "src" / "my module.py"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("VALUE = 1\n", encoding="utf-8")
+        subprocess.run(["git", "add", "src/my module.py"], cwd=self.root, check=True)
+        subprocess.run(
+            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+             "commit", "-qm", "initial"],
+            cwd=self.root, check=True,
+        )
+
+        self.cli("run", "--suite", "unit", sys.executable, "-c", "pass")
+        source.write_text("VALUE = 2\n", encoding="utf-8")
+
+        rows = json.loads(self.cli("dashboard", "--json"))["suites"]
+        unit = next(row for row in rows if row["suite"] == "unit")
+        self.assertEqual(unit["status"], "STALE")
+        self.assertEqual(unit["changed"], ["src/my module.py"])
