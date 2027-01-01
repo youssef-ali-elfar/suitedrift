@@ -12,6 +12,8 @@ same, but the passing result belongs to the earlier code.
 SuiteDrift records file fingerprints locally when you run a command.
 Check the worktree later to see which files changed and which tests to try first.
 
+[Try in your browser](https://youssef-ali-elfar.github.io/suitedrift/#demo) · [Install for VS Code](https://marketplace.visualstudio.com/items?itemName=youssef-ali-elfar.suitedrift) · [First run guide](https://youssef-ali-elfar.github.io/suitedrift/#start)
+
 [Watch the 30-second demo](https://youssef-ali-elfar.github.io/suitedrift/#video) · [Install Beta 3](#try-it) · [MIT license](LICENSE)
 
 [![Watch SuiteDrift identify a stale test result](docs/preview.png)](https://youssef-ali-elfar.github.io/suitedrift/#video)

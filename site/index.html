@@ -68,6 +68,16 @@ details p{margin-top:10px}
 footer{padding:28px 0 42px;flex-wrap:wrap;color:var(--dim);font-size:14px}
 @media(max-width:900px){.hero,.video,.grid{grid-template-columns:1fr;gap:36px}.lead{max-width:58ch}.grid{margin-top:32px}.hero{padding-top:58px}.nav a{display:none}pre{min-height:220px}.info{padding:50px 0}}
 @media(max-width:460px){.brand{font-size:19px}.tag{font-size:10px;letter-spacing:.06em}.steps{padding:14px 10px 0;gap:0}button{font-size:12px;padding:10px 7px}.bar{font-size:11px;padding:14px}pre{padding:18px 14px}.result{padding:16px 14px}.actions{gap:14px}.primary,.secondary{font-size:14px}header{height:72px}}
+.start{padding:32px 0;border-block:1px solid var(--line);scroll-margin-top:16px}
+.start h2{margin:12px 0;font-size:clamp(24px,3vw,36px)}
+.start details{background:#10162b;border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+.start summary{font-size:16px;font-weight:650;color:var(--text)}
+.start details[open] summary{color:var(--ice)}
+.start pre{min-height:0;margin:14px 0 6px;padding:14px;background:var(--bg);border-radius:8px}
+.start button{border-color:#4d5488;color:var(--ice);margin-right:12px}
+.start a{color:var(--ice);text-decoration:underline}
+.start li{margin:8px 0}
+.start ol{padding-left:22px}
 </style>
 </head>
 <body>
@@ -88,7 +98,8 @@ footer{padding:28px 0 42px;flex-wrap:wrap;color:var(--dim);font-size:14px}
 <div class="eyebrow">Git worktree handoffs</div>
 <h1 id="headline">Tests passed.<br><em>What changed since?</em></h1>
 <p class="lead">SuiteDrift shows your next teammate or coding agent which files changed after a passing run and which tests to try first.</p>
-<div class="actions"><a class="primary" href="#demo">Try the demo &darr;</a><a class="secondary" href="https://marketplace.visualstudio.com/items?itemName=youssef-ali-elfar.suitedrift">Install for VS Code &rarr;</a></div>
+<div class="actions"><a class="primary" href="#demo">Try in browser &darr;</a><a class="secondary" href="https://marketplace.visualstudio.com/items?itemName=youssef-ali-elfar.suitedrift">Install for VS Code &rarr;</a></div>
+<p><a class="secondary" href="#start">Run locally or set up your editor &darr;</a></p>
 </div>
 <div class="console" id="demo" role="region" aria-label="Interactive terminal simulation" tabindex="-1">
 <div class="bar"><span><b>&gt;_</b> handoff-demo / unit</span><span>Simulation</span></div>
@@ -111,6 +122,30 @@ Suggested tests to run first (advisory only)
 </div>
 <noscript><p>Enable JavaScript to switch demo stages, or read the walkthrough below.</p></noscript>
 </div>
+</section>
+<section class="start" id="start" aria-labelledby="start-title">
+<div class="eyebrow">Quick start</div>
+<h2 id="start-title">See your first stale result</h2>
+<p>Both paths need Git and Python 3.11 or newer.</p>
+<details open>
+<summary>Run a sample in your terminal</summary>
+<p>Start in a folder where you can create a new <code>suitedrift</code> directory. No pip install needed. The demo edits a temporary Git project and leaves the downloaded checkout in place.</p>
+<pre id="sample-commands">git clone --depth 1 --branch v0.9.0b3 https://github.com/youssef-ali-elfar/suitedrift.git
+cd suitedrift
+python demo.py</pre>
+<button type="button" id="copy-sample" hidden>Copy commands</button><span role="status" id="copy-status"></span>
+<p>Look for <code>unit  STALE</code>. The price changed from 10 to 12, so try <code>test_price.py</code> first. The integration failure is intentional.</p>
+</details>
+<details>
+<summary>Use VS Code with your own tests</summary>
+<ol>
+<li><a href="https://marketplace.visualstudio.com/items?itemName=youssef-ali-elfar.suitedrift">Install SuiteDrift for VS Code</a>. The extension includes the CLI. Your project still needs its test dependencies.</li>
+<li>Open a trusted local Git project. Press <kbd>F1</kbd> and choose <strong>SuiteDrift: Record Test Run</strong>. Pick unittest, pytest or Node and review the command before approving.</li>
+<li>After a passing run, edit and save an imported source file. Check the named suite in Explorer under SuiteDrift for <code>STALE</code> and expand Suggested tests if available.</li>
+</ol>
+<p>Use <strong>Record Test Run</strong> again to refresh the full suite result. Running a single suggestion leaves it unchanged.</p>
+</details>
+<p>Need the standalone CLI? <a href="https://github.com/youssef-ali-elfar/suitedrift#try-it">Read the install guide</a>.</p>
 </section>
 <section class="info" id="workflow">
 <div class="eyebrow">How it works</div>
@@ -168,6 +203,19 @@ function show(index) {
 }
 buttons.forEach((button, i) => button.addEventListener('click', () => show(i)));
 show(1);
+const copySample = document.querySelector('#copy-sample');
+if (navigator.clipboard?.writeText) {
+  copySample.hidden = false;
+  copySample.addEventListener('click', async () => {
+    const status = document.querySelector('#copy-status');
+    try {
+      await navigator.clipboard.writeText(document.querySelector('#sample-commands').textContent);
+      status.textContent = 'Copied. Paste into your terminal.';
+    } catch {
+      status.textContent = 'Select the commands above and copy them manually.';
+    }
+  });
+}
 </script>
 </body>
 </html>
