@@ -7,7 +7,7 @@ set "PIP_CONFIG_FILE=nul"
 set "PYLAUNCHER_ALLOW_INSTALL="
 set "NoDefaultCurrentDirectoryInExePath=1"
 set "VENV_PY=.venv\Scripts\python.exe"
-set "WHEEL=suitedrift-0.9.0b3-py3-none-any.whl"
+set "WHEEL=suitedrift-0.9.0b4-py3-none-any.whl"
 if not exist "%WHEEL%" goto missing
 if not exist "pilot.py" goto missing
 git --version >nul 2>&1 || goto git_missing
