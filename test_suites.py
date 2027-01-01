@@ -51,10 +51,13 @@ class SuiteIntegration(unittest.TestCase):
         return [entry["status"] for entry in data["history"]]
 
     def test_failure_only_invalidates_its_own_suite(self):
-        self.execute("unit")
+        script = ("from pathlib import Path; print('private-output'); "
+                  "raise SystemExit(7 if Path('.git/fail-unit').exists() else 0)")
+        self.execute("unit", script)
         self.check("lint", "UNKNOWN")
         self.execute("lint")
-        self.execute("unit", "print('private-output'); raise SystemExit(7)", expected=7)
+        (self.root / ".git" / "fail-unit").touch()
+        self.execute("unit", script, expected=7)
         self.check("unit", "UNKNOWN")
         self.check("lint", "MATCH")
         self.assertEqual(self.history("unit"), ["FAIL", "PASS"])
