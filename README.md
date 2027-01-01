@@ -67,6 +67,31 @@ trusted commands. Edit a source file, then check again. Example output follows.
 
 Use `suitedrift check` for human-readable output.
 
+### PowerShell exit codes
+
+On PowerShell 7.4.6, capture `$LASTEXITCODE` immediately after the check. The status table above
+defines the expected results. This keeps an unexpected command error visible instead of treating it
+as a normal SuiteDrift status.
+
+```powershell
+suitedrift check --suite unit
+$exitCode = $LASTEXITCODE
+
+switch ($exitCode) {
+    0 { 'MATCH: the files still match the successful baseline.' }
+    1 { 'STALE: inspect the changed paths and rerun the suite.' }
+    2 { 'UNKNOWN: inspect stderr and run the suite to establish a new baseline.' }
+    default {
+        Write-Error "suitedrift check failed with unexpected exit code $exitCode"
+        exit $exitCode
+    }
+}
+```
+
+In a disposable repository, a check immediately after a passing run printed `MATCH` and set
+`$LASTEXITCODE` to `0`. Editing an imported file printed `STALE` with exit code `1`. A missing or
+failed baseline printed `UNKNOWN` with exit code `2`.
+
 ## See every suite at once
 
     suitedrift dashboard
