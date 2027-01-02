@@ -3,6 +3,7 @@
 [![Test](https://github.com/youssef-ali-elfar/suitedrift/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/youssef-ali-elfar/suitedrift/actions/workflows/test.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
 ![Beta](https://img.shields.io/badge/status-beta-6741D9)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/youssef-ali-elfar/suitedrift)
 
 # SuiteDrift • What changed since your tests passed?
 
@@ -383,4 +384,3 @@ Use the [security policy](SECURITY.md) to report a vulnerability privately.
 
 - GitHub [@youssef-ali-elfar](https://github.com/youssef-ali-elfar)
 - Email [elfaryoussef915@gmail.com](mailto:elfaryoussef915@gmail.com)
-
