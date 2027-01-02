@@ -59,7 +59,8 @@ async function start(v, config, node, refresh) {
     const choice = await v.window.showQuickPick(choices,{title:'Run one suggested test file',placeHolder:'Choose a runner compatible with your project'});
     if (!choice || node.signal.aborted) return;
     const binary = py ? python(config) : find(['node']);
-    const args = py ? ['-B','-m',choice,...(choice==='pytest'?['--']:[]),'./'+node.testPath] : ['--test',file];
+    const args = py ? ['-B','-X','pycache_prefix='+path.join(require('node:os').tmpdir(),
+      'suitedrift-'+require('node:crypto').randomUUID()),'-m',choice,...(choice==='pytest'?['--']:[]),'./'+node.testPath] : ['--test',file];
     const detail = [root,JSON.stringify([binary,...args]),'Runs project code. This does not update the suite baseline or replace the full suite.'].join('\n\n');
     const answer = await v.window.showWarningMessage('Run this test file?',{modal:true,detail},'Run test');
     if (answer!=='Run test' || !v.workspace.isTrusted || node.signal.aborted) return;
@@ -92,7 +93,8 @@ async function record(v, config, refresh) {
     const cwd = stdout.replace(/[\r\n]+$/,'');
     const cli = config.get('executable') ? {file:config.get('executable'),args:[]} : bundled(config);
     if (!path.isAbsolute(cli.file)) throw Error('Invalid path');
-    const command = choice.startsWith('Node') ? [find(['node']),'--test'] : [python(config),'-B','-m',choice];
+    const command = choice.startsWith('Node') ? [find(['node']),'--test'] :
+      config.get('executable') ? [python(config),'-B','-m',choice] : ['--python-suite',choice];
     const suite = choice.startsWith('Node') ? 'node' : choice;
     const args = [...cli.args,'run','--suite',suite,...command];
     const answer = await v.window.showWarningMessage('Run project tests and update the '+suite+' suite?',

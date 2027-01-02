@@ -14,7 +14,7 @@ SuiteDrift is an open-source CLI and VS Code extension for spotting stale test r
 
 [Try in your browser](https://youssef-ali-elfar.github.io/suitedrift/#demo) · [Install for VS Code](https://marketplace.visualstudio.com/items?itemName=youssef-ali-elfar.suitedrift) · [First run guide](https://youssef-ali-elfar.github.io/suitedrift/#start)
 
-[Watch the 30-second demo](https://youssef-ali-elfar.github.io/suitedrift/#video) · [Install Beta 4](#try-it) · [Codex & Claude Code](#optional-mcp-integration) · [MIT license](LICENSE)
+[Watch the 30-second demo](https://youssef-ali-elfar.github.io/suitedrift/#video) · [Install Beta 5](#try-it) · [Codex & Claude Code](#optional-mcp-integration) · [MIT license](LICENSE)
 
 [![Watch SuiteDrift identify a stale test result](docs/preview.png)](https://youssef-ali-elfar.github.io/suitedrift/#video)
 
@@ -24,7 +24,7 @@ With Git and Python 3.11+, run this from a folder where you want a new checkout.
 No package installation is needed.
 
 ```sh
-git clone --depth 1 --branch v0.9.0b4 https://github.com/youssef-ali-elfar/suitedrift.git
+git clone --depth 1 --branch v0.9.0b5 https://github.com/youssef-ali-elfar/suitedrift.git
 cd suitedrift
 python demo.py
 ```
@@ -43,11 +43,11 @@ The failing integration suite shows `UNKNOWN`. Your own project stays untouched.
 
 ## Try it
 
-In your project's virtual environment, install the [Beta 4 wheel](https://github.com/youssef-ali-elfar/suitedrift/releases/tag/v0.9.0b4) directly from GitHub.
+In your project's virtual environment, install the [Beta 5 wheel](https://github.com/youssef-ali-elfar/suitedrift/releases/tag/v0.9.0b5) directly from GitHub.
 You need Git and Python 3.11+. [Upgrading from RelayCheck?](UPGRADE.md)
 
 ```sh
-python -m pip install https://github.com/youssef-ali-elfar/suitedrift/releases/download/v0.9.0b4/suitedrift-0.9.0b4-py3-none-any.whl
+python -m pip install https://github.com/youssef-ali-elfar/suitedrift/releases/download/v0.9.0b5/suitedrift-0.9.0b5-py3-none-any.whl
 ```
 
 From a trusted Git project that uses Python unittest, run the following commands.
@@ -123,6 +123,22 @@ JSON includes changed paths per suite. A generated dashboard exits 0 even
 if some results are stale. Use `suitedrift check --suite unit` to gate a job.
 Set NO_COLOR to disable terminal colors.
 
+## Python runtime checks and strict commits
+
+Install the Beta 5 wheel as described above. VS Code 0.3.2 bundles this CLI. Run only trusted tests.
+
+```sh
+suitedrift run --suite unit --python-suite unittest
+suitedrift check --suite unit --json
+suitedrift suggest --suite unit --json
+suitedrift run --suite merge --strict --python-suite pytest -- -q
+```
+
+- **Python suites.** Install the runner in SuiteDrift's environment. The child uses the same executable, a fresh bytecode path and disabled bytecode writes. The saved fingerprint covers interpreter implementation, version, executable path, base prefix, platform and word size. It does not inventory installed packages. Generic commands and old records remain file-only by default.
+- **Strict runs.** Pass `--strict` on every run that needs this policy. The Git tree must be clean at both boundaries with the same HEAD. Staged edits and nonignored untracked files count. A refused strict run clears the baseline. Later edits or a new commit make the strict result stale even if file contents match. This does not detect temporary edits reverted during a run.
+- **Reading results.** A changed runtime or strict commit can produce `STALE` with an empty `changed` list. Look at `reasons` in check, dashboard and suggest JSON. Rerun the full suite to refresh the result.
+- **Rerun advice.** Known lockfiles, common shared setup files, paths under `fixtures/` and files on at least three suggested test paths trigger a full-suite warning. This threshold is a heuristic. Import paths do not measure runtime coverage.
+
 ## Named suites and history
 
 Give each command a separate suite so a lint run leaves your test result intact.
@@ -144,7 +160,7 @@ For an existing suite without a digest, the first completed run after
 upgrading sets that binding. Use the full intended command on that run.
 
 Changing even one flag counts as a different command. For example, after
-the `unit` run above, dropping `-v` stops the run before tests start in Beta 4.
+the `unit` run above, dropping `-v` stops the run before tests start in Beta 5.
 SuiteDrift records `SCOPE_CHANGED`, exits 2 and clears the baseline.
 `suitedrift check --suite unit` then reports `UNKNOWN`. Rerun the original
 command with `-v` to restore the baseline. Give a narrower test selection
@@ -219,7 +235,7 @@ Record a new baseline after adding the configuration.
 
 ## Coverage drift for one Python test (experimental)
 
-Available in the Beta 4 CLI. A named suite refuses a different argument list before execution, clears the result and logs SCOPE_CHANGED. Use a separate suite name for focused tests.
+Available in the Beta 5 CLI. A named suite refuses a different argument list before execution, clears the result and logs SCOPE_CHANGED. Use a separate suite name for focused tests.
 
 Coverage comparisons require a fresh reference after upgrading. Added, deleted or modified lockfiles in the Git snapshot return UNKNOWN before tracing. Supported names are `uv.lock`, `poetry.lock`, `Pipfile.lock`, `pdm.lock`, `pylock.toml`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock` and `bun.lockb`. Review dependencies before recording again. Ignored untracked files and installed environments are outside this check.
 Install with `python -m pip install -e .` in a dedicated virtual environment from

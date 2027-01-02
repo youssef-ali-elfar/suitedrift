@@ -94,7 +94,10 @@ test('bundled CLI, approval gates and test-only rerun',async t=>{
   fs.writeFileSync(path.join(cwd,'score.py'),'value=1234');
   await start(v,config,node,()=>{});
   assert.equal(calls.length,2);
-  assert.deepEqual(calls[1],['-B','-m','unittest','./test_score.py']);
+  assert.deepEqual(calls[0].slice(-2),['--python-suite','unittest']);
+  assert.deepEqual(calls[1].slice(0,2),['-B','-X']);
+  assert.match(calls[1][2],/^pycache_prefix=.+suitedrift-/);
+  assert.deepEqual(calls[1].slice(3),['-m','unittest','./test_score.py']);
   assert.equal((await dashboard(cwd,bundled(config))).find(r=>r.suite==='unittest').status,'STALE');
   v.workspace.isTrusted=false;
   await start(v,config,node,()=>{});
