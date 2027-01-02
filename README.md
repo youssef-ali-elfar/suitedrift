@@ -123,6 +123,22 @@ JSON includes changed paths per suite. A generated dashboard exits 0 even
 if some results are stale. Use `suitedrift check --suite unit` to gate a job.
 Set NO_COLOR to disable terminal colors.
 
+## Beta 5 preview in the source checkout
+
+The published Beta 4 wheel and VS Code 0.3.1 do not include these changes. Install the checkout in a dedicated virtual environment with `python -m pip install -e .`. Run only trusted tests.
+
+```sh
+suitedrift run --suite unit --python-suite unittest
+suitedrift check --suite unit --json
+suitedrift suggest --suite unit --json
+suitedrift run --suite merge --strict --python-suite pytest -- -q
+```
+
+- **Python suites.** Install the runner in SuiteDrift's environment. The child uses the same executable, a fresh bytecode path and disabled bytecode writes. The saved fingerprint covers interpreter implementation, version, executable path, base prefix, platform and word size. It does not inventory installed packages. Generic commands and old records remain file-only by default.
+- **Strict runs.** Pass `--strict` on every run that needs this policy. The Git tree must be clean at both boundaries with the same HEAD. Staged edits and nonignored untracked files count. A refused strict run clears the baseline. Later edits or a new commit make the strict result stale even if file contents match. This does not detect temporary edits reverted during a run.
+- **Reading results.** A changed runtime or strict commit can produce `STALE` with an empty `changed` list. Look at `reasons` in check, dashboard and suggest JSON. Rerun the full suite to refresh the result.
+- **Rerun advice.** Known lockfiles, common shared setup files, paths under `fixtures/` and files on at least three suggested test paths trigger a full-suite warning. This threshold is a heuristic. Import paths do not measure runtime coverage.
+
 ## Named suites and history
 
 Give each command a separate suite so a lint run leaves your test result intact.
