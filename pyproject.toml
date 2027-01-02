@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 license = "MIT"
 license-files = ["LICENSE"]
 name = "suitedrift"
-version = "0.9.0b4"
+version = "0.9.0b5"
 description = "Detect stale test results and suggest tests to rerun in a Git worktree"
 readme = "PACKAGE.md"
 requires-python = ">=3.11"
