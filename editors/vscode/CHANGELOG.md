@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- Use isolated bytecode paths for suggested Python tests and the bundled Python suite runner.
+- Show runtime and strict commit warnings in Explorer.
+
 ## 0.3.1
 
 - Explain command mismatches in Explorer and suggest how to recover.
