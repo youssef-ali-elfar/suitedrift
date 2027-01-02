@@ -31,6 +31,7 @@ async function suggest(cli,cwd,row,signal) {
 function suiteNode(row,folder,cli,signal) {
   const children = [note('Last run · ' + (row.last_result || 'unknown') + (row.recorded_at ? ' · ' + row.recorded_at : ''))];
   if (row.status === 'STALE') {
+    if (strings(row.reasons)) children.push(...row.reasons.map(r=>note(clean(r))));
     children.push({label:'Changed files',description:String(row.changed.length),icon:'diff',
       children:row.changed.map(f=>({label:clean(f),icon:'file'}))});
     children.push({label:'Suggested tests',icon:'beaker',load:async()=> (await suggest(cli,folder.uri.fsPath,row,signal)).map(t=>t.testPath ? {...t,folder,signal} : t),signal});
