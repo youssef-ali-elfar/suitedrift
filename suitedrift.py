@@ -48,8 +48,12 @@ def write_json(record, data):
 
 def load_record(record):
     data = json.loads(record.read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or set(data) != {"version", "files", "command", "recorded_at"}:
+    if not isinstance(data, dict) or set(data) - {"runtime", "commit"} != {"version", "files", "command", "recorded_at"}:
         raise ValueError("Invalid record format")
+    if "runtime" in data and (not isinstance(data["runtime"], str) or not re.fullmatch("[a-f0-9]{64}", data["runtime"])):
+        raise ValueError("Invalid runtime")
+    if "commit" in data and (not isinstance(data["commit"], str) or not re.fullmatch("(?:[a-f0-9]{40}|[a-f0-9]{64})", data["commit"])):
+        raise ValueError("Invalid commit")
     files, command, stamp = data["files"], data["command"], data["recorded_at"]
     if (
         type(data["version"]) is not int or data["version"] != 1
@@ -66,6 +70,34 @@ def load_record(record):
     return data
 
 
+def runtime_id():
+    parts = [sys.implementation.name, sys.version, sys.executable, sys.base_prefix,
+             sys.platform, os.name, sys.maxsize]
+    return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
+
+
+def clean_head():
+    if git("status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignore-submodules=none"):
+        return None
+    try:
+        return git("rev-parse", "--verify", "HEAD").strip().decode("ascii")
+    except subprocess.CalledProcessError:
+        return None
+
+
+def context_reasons(data):
+    reasons = []
+    if "runtime" in data and data["runtime"] != runtime_id():
+        reasons.append("Python runtime changed. Run the full suite.")
+    if "commit" in data:
+        try:
+            if data["commit"] != clean_head():
+                reasons.append("Strict check requires the original clean commit.")
+        except (OSError, subprocess.CalledProcessError):
+            reasons.append("Cannot verify the recorded commit.")
+    return reasons
+
+
 def report(status, changed, data, as_json):
     if as_json:
         print(json.dumps({
@@ -73,9 +105,12 @@ def report(status, changed, data, as_json):
             "changed": changed,
             "recorded_at": data.get("recorded_at"),
             "command": data.get("command"),
+            **({"reasons": data["reasons"]} if data.get("reasons") else {}),
         }))
     elif status == "UNKNOWN":
         print("UNKNOWN: run tests first")
+    elif data.get("reasons"):
+        print("STALE", json.dumps(changed), *data["reasons"])
     elif changed:
         print("STALE " + json.dumps(changed))
     else:
@@ -97,7 +132,7 @@ def acquire_lock(stream):
 def parse_args(args):
     parser = argparse.ArgumentParser(prog="suitedrift", allow_abbrev=False,
         description="Check which test results still match your Git worktree.")
-    parser.add_argument("--version", action="version", version="%(prog)s 0.9.0b4")
+    parser.add_argument("--version", action="version", version="%(prog)s 0.9.0b5")
     actions = parser.add_subparsers(dest="action", required=True)
     dashboard = actions.add_parser("dashboard", allow_abbrev=False, help="Compare every suite in one scan")
     dashboard.add_argument("--json", action="store_true")
@@ -116,6 +151,9 @@ def parse_args(args):
         sub = actions.add_parser(name, allow_abbrev=False, help=description, description=description)
         sub.add_argument("--suite", default="default", help="Baseline name (default: default)")
         if name == "run":
+            sub.add_argument("--strict", action="store_true", help="Require a clean Git commit before and after the run")
+            sub.add_argument("--python-suite", choices=["unittest", "pytest"],
+                             help="Run a module with this Python and an isolated bytecode cache")
             sub.add_argument("command", nargs=argparse.REMAINDER)
         else:
             sub.add_argument("--json", action="store_true")
@@ -125,6 +163,8 @@ def parse_args(args):
     if options.action == "run":
         if options.command[:1] == ["--"]:
             options.command.pop(0)
+        if options.python_suite:
+            options.command = [sys.executable, "-B", "-m", options.python_suite, *options.command]
         if not options.command:
             parser.error("run requires a command")
     return options
@@ -209,7 +249,10 @@ def dashboard_rows(directory):
         if current is None:
             current = snapshot()
         changed = changed_paths(data["files"], current)
-        row.update(status="STALE" if changed else "MATCH", changed=changed,
+        reasons = context_reasons(data)
+        if reasons:
+            row["reasons"] = reasons
+        row.update(status="STALE" if changed or reasons else "MATCH", changed=changed,
                    command=data["command"], recorded_at=data["recorded_at"])
         yield row
 
@@ -254,6 +297,13 @@ def recommend(files, changed):
     for path in changed:
         if any(fnmatchcase(path, pattern) for pattern in patterns):
             reasons.add(f"Full suite required by suitedrift.toml: {path}")
+        leaf = Path(path).name
+        if leaf in {"uv.lock", "poetry.lock", "Pipfile.lock", "pdm.lock", "pylock.toml",
+                    "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb"}:
+            reasons.add(f"Dependency lockfile changed: {path}")
+            continue
+        if leaf in {"conftest.py", "setup.py", "settings.py", "config.py", "fixtures.py"} or "fixtures" in Path(path).parts:
+            reasons.add(f"Shared setup, configuration or fixture changed: {path}")
         if path.endswith(".py"):
             py.append(path)
         elif path.endswith((".js", ".jsx", ".ts", ".tsx", ".cjs", ".mjs", ".cts", ".mts")):
@@ -267,10 +317,15 @@ def recommend(files, changed):
             reasons.update(advice["reasons"])
             if advice["full_suite"] and not advice["reasons"]:
                 reasons.add("Incomplete dependency information")
+    from collections import Counter
+    fanout = Counter(item for chain in tests.values() for item in set(chain))
+    for path in changed:
+        if fanout[path] >= 3:
+            reasons.add(f"At least three suggested tests depend on: {path}")
     return dict(tests=dict(sorted(tests.items())), full_suite=bool(reasons), reasons=sorted(reasons))
 
 
-def suggest(options, current=None, changed=None):
+def suggest(options, current=None, changed=None, reasons=None):
 
     result = dict(suite=options.suite, status="UNKNOWN", tests={}, full_suite=True,
                   reasons=["No usable baseline. Run the full suite."], changed=changed or [])
@@ -280,6 +335,8 @@ def suggest(options, current=None, changed=None):
             result["status"] = "STALE"
         else:
             result.update(status="MATCH", full_suite=False, reasons=[])
+    if reasons:
+        result.update(status="STALE", full_suite=True, reasons=result["reasons"] + reasons)
     if options.json:
         print(json.dumps(result))
     else:
@@ -323,13 +380,15 @@ def main(args):
             if options.action == "history":
                 return show_history(history, options)
             if options.action == "run":
-                return run_command(record, history, options.command)
+                return run_command(record, history, options.command, options.strict, options.python_suite)
             data = load_record(record)
             current = snapshot()
             changed = changed_paths(data["files"], current)
+            reasons = context_reasons(data)
             if options.action == "suggest":
-                return suggest(options, current, changed)
-            return report("STALE" if changed else "MATCH", changed, data, options.json)
+                return suggest(options, current, changed, reasons)
+            data["reasons"] = reasons
+            return report("STALE" if changed or reasons else "MATCH", changed, data, options.json)
     except (ValueError, OSError, subprocess.CalledProcessError, RecursionError) as error:
         if options.action == "suggest":
             print(f"Cannot verify: {error}", file=sys.stderr)
@@ -340,8 +399,12 @@ def main(args):
         return report("UNKNOWN", [], {}, options.json)
 
 
-def run_command(record, history, command):
+def run_command(record, history, command, strict=False, python_suite=None):
     record.unlink(missing_ok=True)
+    commit = clean_head() if strict else None
+    if strict and not commit:
+        print("Strict mode requires a clean commit. Nothing ran.", file=sys.stderr)
+        return 2
     scope = record.with_suffix(".scope.json")
     fingerprint = hashlib.sha256(json.dumps(command, ensure_ascii=True).encode("ascii")).hexdigest()
     try:
@@ -355,9 +418,13 @@ def run_command(record, history, command):
         outcome, code = "SCOPE_CHANGED", 2
     else:
         before = snapshot()
-        code = subprocess.run(command).returncode
+        if python_suite:
+            with tempfile.TemporaryDirectory() as cache:
+                code = subprocess.run([command[0], "-X", f"pycache_prefix={cache}", *command[1:]]).returncode
+        else:
+            code = subprocess.run(command).returncode
         outcome = "FAIL" if code else "PASS"
-        if not code and snapshot() != before:
+        if not code and (snapshot() != before or (strict and clean_head() != commit)):
             print("Files changed during run. No result saved.")
             outcome, code = "CHANGED", 1
     metadata = {
@@ -370,7 +437,12 @@ def run_command(record, history, command):
     except (ValueError, OSError, RecursionError) as error:
         print(f"Could not update history: {error}", file=sys.stderr)
     if outcome == "PASS":
-        write_json(record, dict(metadata, version=1, files=before))
+        evidence = dict(metadata, version=1, files=before)
+        if strict:
+            evidence["commit"] = commit
+        if python_suite:
+            evidence["runtime"] = runtime_id()
+        write_json(record, evidence)
     return code
 
 
